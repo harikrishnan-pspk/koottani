@@ -189,6 +189,9 @@ function showScreen(screen) {
   $('#landingScreen').hidden = screen !== 'landing';
   $('#roomScreen').hidden = screen !== 'room';
   $('#gameScreen').hidden = screen !== 'game';
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle('in-game', screen === 'game');
+  }
 }
 
 function initials(name) {
@@ -271,6 +274,7 @@ function start() {
 function view(i) {
   return {
     me: i,
+    code: solo ? '' : currentRoomCode,
     names,
     counts: S.hands.map(h => h.length),
     hand: S.hands[i],
@@ -521,6 +525,8 @@ function leaveSession(statusMessage = '') {
 }
 
 // ---------- GAMEPLAY RENDERER ----------
+let mobileSidebarOpen = false;
+
 function render(v) {
   V = v;
   me = v.me;
@@ -534,8 +540,8 @@ function render(v) {
   const mine = v.turn === me && !v.pending && !v.done;
   const p = v.pending;
 
-  if (v.done) {
-    if (v.counts[me] === 0) playTone('win');
+  if (v.done && v.counts[me] === 0) {
+    playTone('win');
   }
 
   const turnLabel = v.done
@@ -545,6 +551,8 @@ function render(v) {
       : v.turn === me
         ? 'Your Turn'
         : `${esc(v.names[v.turn])}'s Turn`;
+
+  const roomBadgeText = v.code ? `Room ${esc(v.code)}` : 'Solo vs AI';
 
   const opponentsHtml = v.names
     .map((n, idx) => ({ n, idx, count: v.counts[idx] }))
@@ -571,76 +579,87 @@ function render(v) {
       `;
     }).join('');
 
-  const usedHtml = v.used && v.used.length
-    ? v.used.map(f => `<span class="film-chip">${esc(f)}</span>`).join('')
+  const usedList = v.used || [];
+  const usedHtml = usedList.length
+    ? usedList.map(f => `<span class="film-chip">${esc(f)}</span>`).join('')
     : '<span class="film-chip">None yet</span>';
 
   const topName = P[v.top] ? P[v.top].n : '';
   const selName = sel && P[sel] ? P[sel].n : '';
 
   const combo = v.lastCombo;
-  const isNewCombo = !!(combo && combo.seq && combo.seq !== lastRenderedComboSeq);
-  if (combo && combo.seq) lastRenderedComboSeq = combo.seq;
+  const hasCombo = !!(combo && P[combo.prev] && P[combo.played] && combo.played === v.top);
+  const isNewCombo = !!(hasCombo && combo.seq && combo.seq !== lastRenderedComboSeq);
+  if (hasCombo && combo.seq) lastRenderedComboSeq = combo.seq;
 
-  const historyItems = (v.history || []).slice(1).filter(item => P[item.prev] && P[item.played]);
-  const historyHtml = historyItems.length ? `
-    <div class="combo-history">
-      <span class="combo-history-label">Recent Plays</span>
-      <div class="combo-history-list">
-        ${historyItems.map(item => `
-          <div class="history-item">
+  const historyList = v.history || [];
+  const historyHtml = historyList.length
+    ? historyList.map((item, idx) => (P[item.prev] && P[item.played]) ? `
+        <div class="history-item ${idx === 0 ? 'is-latest' : ''}">
+          <div class="history-row-top">
             <span class="history-artists">${esc(P[item.prev].n)} + ${esc(P[item.played].n)}</span>
-            <span class="history-arrow" aria-hidden="true">→</span>
-            <strong class="history-film">${esc(item.film)}</strong>
-            <span class="history-by">by ${esc(item.player)}</span>
+            <span class="history-by">${esc(item.player)}</span>
           </div>
-        `).join('')}
-      </div>
-    </div>
-  ` : '';
+          <strong class="history-film">${esc(item.film)}</strong>
+        </div>
+      ` : '').join('')
+    : '<div class="history-empty">No combinations played yet.</div>';
 
-  const comboHtml = combo && P[combo.prev] && P[combo.played] ? `
-    <section class="combo-showcase glass-panel ${isNewCombo ? 'is-new' : ''}" aria-label="Last Played Combination">
-      <div class="combo-head">
-        <span class="panel-kicker">LAST PLAYED COMBINATION</span>
-        <span class="combo-player-tag">Played by <strong>${esc(combo.player)}</strong></span>
-      </div>
+  const hasPendingClaim = !!(p && P[p.id] && P[v.top]);
+  const centerCardsHtml = hasPendingClaim ? `
+    <div class="combo-stage is-new" aria-label="Pending Multiplayer Claim">
       <div class="combo-pair">
         <div class="combo-slot">
-          <span class="combo-slot-label">Previous Base</span>
-          ${card(combo.prev, 'c-combo', false)}
+          <span class="combo-slot-label">Current Base</span>
+          ${card(v.top, 'c-combo c-prev-base', false)}
         </div>
         <div class="combo-plus" aria-hidden="true">+</div>
         <div class="combo-slot">
-          <span class="combo-slot-label">Selected Card</span>
-          ${card(combo.played, 'c-combo', false)}
+          <span class="combo-slot-label is-current">Claimed Card</span>
+          ${card(p.id, 'c-combo c-top c-current-base', false)}
         </div>
       </div>
-      <div class="combo-arrow" aria-hidden="true">↓</div>
-      <div class="combo-movie-plaque">
-        <span class="combo-movie-label">Submitted Movie</span>
-        <strong class="combo-movie-title">${esc(combo.film)}</strong>
+      <div class="combo-footer-row">
+        <span class="combo-arrow" aria-hidden="true">↓</span>
+        <div class="combo-movie-plaque">
+          <strong class="combo-movie-title">${esc(p.film)}</strong>
+          <span class="combo-movie-by">by ${esc(v.names[p.by])}</span>
+        </div>
       </div>
-      ${historyHtml}
-    </section>
-  ` : '';
+    </div>
+  ` : `
+    <div class="center-spotlight ${isNewCombo ? 'is-new' : ''}" aria-label="Current Base Card">
+      <span class="combo-slot-label is-current">Current Base ★</span>
+      ${card(v.top, 'c-top c-current-base', false)}
+      ${hasCombo ? `
+        <div class="combo-movie-plaque">
+          <strong class="combo-movie-title">${esc(combo.film)}</strong>
+          <span class="combo-movie-by">by ${esc(combo.player)}</span>
+        </div>
+      ` : ''}
+    </div>
+  `;
 
   const endgameHtml = v.done ? (() => {
     const winnerIdx = v.counts.findIndex(c => c === 0);
     const iWon = winnerIdx === me;
     const winnerName = winnerIdx >= 0 ? v.names[winnerIdx] : 'Winner';
     const scorePills = v.names.map((n, i) =>
-      `<span class="score-pill"><strong>${esc(n)}</strong>: ${v.counts[i]} cards left</span>`
+      `<span class="score-pill"><strong>${esc(n)}</strong>: ${v.counts[i]} left</span>`
     ).join('');
     return `
       <div class="endgame-banner ${iWon ? '' : 'is-loss'}">
-        <div class="endgame-badge">${iWon ? '🏆' : '🎬'}</div>
-        <h2>${iWon ? 'Blockbuster Victory!' : `${esc(winnerName)} Wins the Cut!`}</h2>
-        <p class="endgame-sub">${esc(v.msg)}</p>
+        <div class="endgame-head">
+          <span class="endgame-badge">${iWon ? '🏆' : '🎬'}</span>
+          <div>
+            <h2>${iWon ? 'Blockbuster Victory!' : `${esc(winnerName)} Wins!`}</h2>
+            <p class="endgame-sub">${esc(v.msg)}</p>
+          </div>
+        </div>
         <div class="endgame-scores">${scorePills}</div>
         <div class="endgame-actions">
-          ${!link ? '<button type="button" id="again" class="btn btn-gold btn-lg">Play Again</button>' : ''}
-          <button type="button" id="backHomeEnd" class="btn btn-outline btn-lg">Back to Home</button>
+          ${!link ? '<button type="button" id="again" class="btn btn-gold">Play Again</button>' : ''}
+          <button type="button" id="backHomeEnd" class="btn btn-outline">Back to Home</button>
         </div>
       </div>
     `;
@@ -648,10 +667,10 @@ function render(v) {
 
   const voteHtml = p && p.by !== me ? `
     <div class="vote-dock glass-panel">
-      <div>
+      <div class="vote-claim">
         <span class="panel-kicker">OPPONENT CLAIM</span>
-        <div style="font-weight:700">
-          ${esc(v.names[p.by])} played <strong>${esc(P[p.id].n)}</strong> claiming <em>"${esc(p.film)}"</em>
+        <div>
+          <strong>${esc(v.names[p.by])}</strong> played <strong>${esc(P[p.id].n)}</strong>: <em>"${esc(p.film)}"</em>
         </div>
       </div>
       <div class="vote-actions">
@@ -661,75 +680,112 @@ function render(v) {
     </div>
   ` : '';
 
-  const actionDockHtml = mine ? `
+  const actionDockHtml = v.done ? '' : (p ? (p.by === me ? `
+    <div class="action-dock glass-panel">
+      <div class="action-context">
+        <span>Waiting for opponents to vote on <strong>"${esc(p.film)}"</strong>…</span>
+        <span>Your cards: <strong>${v.counts[me]}</strong></span>
+      </div>
+    </div>
+  ` : voteHtml) : (mine ? `
     <div class="action-dock glass-panel">
       <div class="action-context" id="selContext">
         ${selName
-          ? `<span>Connecting <strong>${esc(topName)}</strong> &amp; <strong>${esc(selName)}</strong></span>`
-          : `<span>Step 1: Select an artist card from your hand below to match <strong>${esc(topName)}</strong></span>`}
-        <span>Your cards: <strong>${v.counts[me]}</strong></span>
+          ? `<span>Connecting <strong>${esc(topName)}</strong> + <strong>${esc(selName)}</strong></span>`
+          : `<span>Select a card below to connect with <strong>${esc(topName)}</strong></span>`}
+        <span>Cards left: <strong>${v.counts[me]}</strong></span>
       </div>
       <form class="play-form" id="playForm">
-        <input id="film" class="movie-input" placeholder="Type shared Tamil movie name (e.g. Jailer, Vikram)…" aria-label="Movie name" autocomplete="off">
-        <button type="submit" class="btn btn-gold btn-lg">Play Card</button>
-        <button type="button" id="draw" class="btn btn-outline btn-lg">Draw &amp; Pass</button>
+        <input id="film" class="movie-input" placeholder="Enter shared Tamil movie name…" aria-label="Movie name" autocomplete="off">
+        <button type="submit" class="btn btn-gold">Play Card</button>
+        <button type="button" id="draw" class="btn btn-outline">Draw &amp; Pass</button>
       </form>
     </div>
-  ` : (!v.done && !p ? `
+  ` : `
     <div class="action-dock glass-panel">
       <div class="action-context">
         <span>Waiting for <strong>${esc(v.names[v.turn])}</strong> to make a move…</span>
         <span>Your cards: <strong>${v.counts[me]}</strong></span>
       </div>
     </div>
-  ` : '');
+  `));
 
   $('#game').innerHTML = `
     <div class="game-shell">
-      <div class="game-hud glass-panel">
-        <span class="turn-pill ${mine ? 'your-turn' : ''}">${turnLabel}</span>
-        <div class="hud-message">${esc(v.msg)}</div>
-        <button type="button" id="leaveGame" class="btn btn-ghost">Leave</button>
+      <div class="arena-topbar glass-panel">
+        <div class="arena-brand">
+          <span class="brand-en">KOOTTANI</span>
+          <span class="brand-ta" lang="ta">கூட்டணி</span>
+          <span class="room-tag">${roomBadgeText}</span>
+        </div>
+        <div class="arena-status-wrap">
+          <span class="turn-pill ${mine ? 'your-turn' : ''}">${turnLabel}</span>
+          <div class="hud-message" title="${esc(v.msg)}">${esc(v.msg)}</div>
+        </div>
+        <div class="arena-top-actions">
+          <button type="button" id="arenaHowTo" class="btn btn-ghost btn-compact" title="How to Play" aria-label="How to Play">?</button>
+          <button type="button" id="arenaSound" class="btn btn-ghost btn-compact" title="Toggle Sound" aria-label="Toggle Sound">${soundEnabled ? '🔊' : '🔇'}</button>
+          <button type="button" id="leaveGame" class="btn btn-crimson btn-compact">Leave</button>
+        </div>
       </div>
 
-      <div class="opponents-row">${opponentsHtml}</div>
+      <div class="arena-stage">
+        <aside class="arena-opponents glass-panel" aria-label="Opponents">
+          <div class="panel-mini-head">
+            <span class="panel-kicker">OPPONENTS</span>
+            <span class="mini-count">${v.names.length - 1}</span>
+          </div>
+          <div class="opponents-row">${opponentsHtml}</div>
+        </aside>
 
-      ${endgameHtml}
-
-      <div class="cinema-table">
-        <div class="table-side table-side-left">
-          <div class="deck-stack">
-            <div class="card-back-art" aria-hidden="true">கூ</div>
-            <div class="deck-meta">
-              <strong>Koottani Deck</strong>
-              <span>${typeof v.deckCount === 'number' ? `${v.deckCount} cards in draw pile` : 'Draw pile active'}</span>
+        <div class="arena-center">
+          <div class="cinema-table glass-panel">
+            <div class="deck-stack">
+              <div class="card-back-art" aria-hidden="true">கூ</div>
+              <div class="deck-meta">
+                <strong>Draw Pile</strong>
+                <span>${typeof v.deckCount === 'number' ? `${v.deckCount} cards` : 'Active'}</span>
+              </div>
+            </div>
+            <div class="table-focal">
+              ${centerCardsHtml}
             </div>
           </div>
+
+          ${endgameHtml}
+          ${actionDockHtml}
         </div>
 
-        <div class="center-spotlight">
-          <span class="spotlight-label">In The Spotlight</span>
-          ${card(v.top, 'c-top', false)}
-        </div>
-
-        <div class="table-side table-side-right">
-          <div class="used-films-box">
-            <span class="used-label">Used Movies (${v.used ? v.used.length : 0})</span>
-            <div class="used-chips">${usedHtml}</div>
+        <aside class="arena-sidebar glass-panel ${mobileSidebarOpen ? 'is-open' : ''}" aria-label="Recent Plays and Used Movies">
+          <button type="button" class="sidebar-toggle" id="toggleSideInfo" aria-expanded="${mobileSidebarOpen}">
+            <span>Recent Plays (${historyList.length}) • Used Movies (${usedList.length})</span>
+            <span class="toggle-caret" aria-hidden="true">${mobileSidebarOpen ? '▴' : '▾'}</span>
+          </button>
+          <div class="sidebar-content">
+            <div class="sidebar-block">
+              <div class="panel-mini-head">
+                <span class="panel-kicker">RECENT PLAYS</span>
+                <span class="mini-count">${historyList.length}</span>
+              </div>
+              <div class="combo-history-list">${historyHtml}</div>
+            </div>
+            <div class="sidebar-block">
+              <div class="panel-mini-head">
+                <span class="panel-kicker">USED MOVIES</span>
+                <span class="mini-count">${usedList.length}</span>
+              </div>
+              <div class="used-chips">${usedHtml}</div>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
-
-      ${comboHtml}
-      ${voteHtml}
-      ${actionDockHtml}
 
       <section class="hand-section glass-panel" aria-label="Your Hand">
         <div class="hand-header">
-          <h3>Your Hand (${esc(v.names[me])})</h3>
-          <span style="font-size:0.84rem;color:var(--text-muted)">${v.hand.length} card${v.hand.length === 1 ? '' : 's'}</span>
+          <h3>Your Hand — ${esc(v.names[me])}</h3>
+          <span class="hand-count-pill">${v.hand.length} card${v.hand.length === 1 ? '' : 's'}</span>
         </div>
-        <div class="hand-grid" id="handGrid">
+        <div class="hand-grid" id="handGrid" style="--hand-count:${Math.max(v.hand.length, 1)}">
           ${v.hand.map(id => card(id, `c-hand ${id === sel ? 'sel' : ''}`, true)).join('')}
         </div>
       </section>
@@ -740,6 +796,24 @@ function render(v) {
     const el = $(q);
     if (el) el.onclick = fn;
   };
+
+  on('#arenaHowTo', () => openModal('howToModal'));
+  on('#arenaSound', () => {
+    $('#btnSound').click();
+    const sBtn = $('#arenaSound');
+    if (sBtn) sBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+  on('#toggleSideInfo', () => {
+    mobileSidebarOpen = !mobileSidebarOpen;
+    const sb = $('.arena-sidebar');
+    if (sb) sb.classList.toggle('is-open', mobileSidebarOpen);
+    const tBtn = $('#toggleSideInfo');
+    if (tBtn) {
+      tBtn.setAttribute('aria-expanded', String(mobileSidebarOpen));
+      const caret = tBtn.querySelector('.toggle-caret');
+      if (caret) caret.textContent = mobileSidebarOpen ? '▴' : '▾';
+    }
+  });
 
   on('#draw', () => {
     playTone('select');
@@ -767,8 +841,8 @@ function render(v) {
         const ctxEl = $('#selContext');
         if (ctxEl && P[sel]) {
           ctxEl.innerHTML = `
-            <span>Connecting <strong>${esc(topName)}</strong> &amp; <strong>${esc(P[sel].n)}</strong></span>
-            <span>Your cards: <strong>${v.counts[me]}</strong></span>
+            <span>Connecting <strong>${esc(topName)}</strong> + <strong>${esc(P[sel].n)}</strong></span>
+            <span>Cards left: <strong>${v.counts[me]}</strong></span>
           `;
         }
         const filmInput = $('#film');
