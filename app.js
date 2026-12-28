@@ -131,6 +131,7 @@ let currentRoomCode = '';
 let soundEnabled = true;
 let audioCtx = null;
 let botTimer = null;
+let lastRenderedComboSeq = 0;
 
 function playTone(type) {
   if (!soundEnabled) return;
@@ -239,6 +240,7 @@ function draw(i) {
 
 function start() {
   sel = null;
+  lastRenderedComboSeq = 0;
   if (!solo && guests.length) {
     names = [names[0], ...guests.map(g => g.name)];
     conns = guests.map((g, idx) => {
@@ -255,6 +257,9 @@ function start() {
     used: [],
     pending: null,
     done: false,
+    lastCombo: null,
+    history: [],
+    comboSeq: 0,
     msg: 'Game started. Match an artist sharing a movie!'
   };
   for (let k = 0; k < 5; k++) names.forEach((_, i) => draw(i));
@@ -275,7 +280,9 @@ function view(i) {
     done: S.done,
     pending: S.pending,
     used: S.used,
-    deckCount: S.deck.length
+    deckCount: S.deck.length,
+    lastCombo: S.lastCombo,
+    history: S.history
   };
 }
 
@@ -301,13 +308,25 @@ function next(m) {
   send();
 }
 
-function place(i, id, m) {
+function place(i, id, m, film) {
   const h = S.hands[i];
   const k = h.indexOf(id);
   if (k < 0) return;
+  const prevTop = S.top;
   h.splice(k, 1);
-  S.pile.push(S.top);
+  S.pile.push(prevTop);
   S.top = id;
+  const combo = {
+    prev: prevTop,
+    played: id,
+    film: String(film || '').trim(),
+    by: i,
+    player: names[i],
+    seq: ++S.comboSeq
+  };
+  S.lastCombo = combo;
+  S.history.unshift(combo);
+  if (S.history.length > 5) S.history.length = 5;
   if (!h.length) {
     S.done = true;
     S.pending = null;
@@ -323,7 +342,7 @@ function act(i, a) {
   const p = S.pending;
   if (a.t === 'vote') {
     if (!p || i === p.by) return;
-    if (a.ok) return place(p.by, p.id, names[i] + ' accepted ' + p.film + '.');
+    if (a.ok) return place(p.by, p.id, names[i] + ' accepted ' + p.film + '.', p.film);
     draw(p.by);
     return next(names[i] + ' rejected ' + p.film + '.');
   }
@@ -342,7 +361,7 @@ function act(i, a) {
       return send();
     }
     S.used.push(f.n[0]);
-    return place(i, a.id, nm + ' played ' + P[a.id].n + ' (' + f.n[0] + ').');
+    return place(i, a.id, nm + ' played ' + P[a.id].n + ' (' + f.n[0] + ').', t);
   }
   if (solo) {
     draw(i);
@@ -360,7 +379,7 @@ function bot() {
     const f = links(id, S.top).find(f => !S.used.includes(f.n[0]));
     if (f) {
       S.used.push(f.n[0]);
-      return place(1, id, 'Computer played ' + P[id].n + ' (' + f.n[0] + ').');
+      return place(1, id, 'Computer played ' + P[id].n + ' (' + f.n[0] + ').', f.n[0]);
     }
   }
   draw(1);
@@ -491,6 +510,7 @@ function leaveSession(statusMessage = '') {
   sel = null;
   names = [];
   currentRoomCode = '';
+  lastRenderedComboSeq = 0;
   $('#solo').disabled = false;
   $('#join').disabled = false;
   $('#host').disabled = false;
@@ -557,6 +577,53 @@ function render(v) {
 
   const topName = P[v.top] ? P[v.top].n : '';
   const selName = sel && P[sel] ? P[sel].n : '';
+
+  const combo = v.lastCombo;
+  const isNewCombo = !!(combo && combo.seq && combo.seq !== lastRenderedComboSeq);
+  if (combo && combo.seq) lastRenderedComboSeq = combo.seq;
+
+  const historyItems = (v.history || []).slice(1).filter(item => P[item.prev] && P[item.played]);
+  const historyHtml = historyItems.length ? `
+    <div class="combo-history">
+      <span class="combo-history-label">Recent Plays</span>
+      <div class="combo-history-list">
+        ${historyItems.map(item => `
+          <div class="history-item">
+            <span class="history-artists">${esc(P[item.prev].n)} + ${esc(P[item.played].n)}</span>
+            <span class="history-arrow" aria-hidden="true">→</span>
+            <strong class="history-film">${esc(item.film)}</strong>
+            <span class="history-by">by ${esc(item.player)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const comboHtml = combo && P[combo.prev] && P[combo.played] ? `
+    <section class="combo-showcase glass-panel ${isNewCombo ? 'is-new' : ''}" aria-label="Last Played Combination">
+      <div class="combo-head">
+        <span class="panel-kicker">LAST PLAYED COMBINATION</span>
+        <span class="combo-player-tag">Played by <strong>${esc(combo.player)}</strong></span>
+      </div>
+      <div class="combo-pair">
+        <div class="combo-slot">
+          <span class="combo-slot-label">Previous Base</span>
+          ${card(combo.prev, 'c-combo', false)}
+        </div>
+        <div class="combo-plus" aria-hidden="true">+</div>
+        <div class="combo-slot">
+          <span class="combo-slot-label">Selected Card</span>
+          ${card(combo.played, 'c-combo', false)}
+        </div>
+      </div>
+      <div class="combo-arrow" aria-hidden="true">↓</div>
+      <div class="combo-movie-plaque">
+        <span class="combo-movie-label">Submitted Movie</span>
+        <strong class="combo-movie-title">${esc(combo.film)}</strong>
+      </div>
+      ${historyHtml}
+    </section>
+  ` : '';
 
   const endgameHtml = v.done ? (() => {
     const winnerIdx = v.counts.findIndex(c => c === 0);
@@ -653,6 +720,7 @@ function render(v) {
         </div>
       </div>
 
+      ${comboHtml}
       ${voteHtml}
       ${actionDockHtml}
 

@@ -1206,6 +1206,191 @@ input:focus-visible {
   word-break: break-word;
 }
 
+/* ---------- PLAYED COMBINATION SHOWCASE ---------- */
+.combo-showcase {
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.14), transparent 65%),
+    rgba(14, 15, 22, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+}
+
+.combo-showcase.is-new {
+  animation: comboPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.combo-head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.combo-player-tag {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.combo-player-tag strong {
+  color: var(--gold-bright);
+}
+
+.combo-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.combo-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.combo-slot-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.c-combo {
+  width: 136px;
+  cursor: default;
+  border-color: rgba(212, 175, 55, 0.56);
+}
+
+.combo-plus {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 18px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.22);
+}
+
+.combo-arrow {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+}
+
+.combo-movie-plaque {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(185, 28, 28, 0.2));
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(212, 175, 55, 0.18);
+  text-align: center;
+  max-width: 100%;
+}
+
+.combo-movie-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.combo-movie-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+  word-break: break-word;
+}
+
+.combo-history {
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.combo-history-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.combo-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.history-item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.history-arrow {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.history-film {
+  color: var(--gold-bright);
+}
+
+.history-by {
+  color: var(--text-subtle);
+}
+
+@keyframes comboPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+    box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 32px rgba(212, 175, 55, 0.22);
+  }
+}
+
 /* ---------- ACTION BAR & HAND ---------- */
 .action-dock {
   padding: 16px 18px;
@@ -1536,6 +1721,24 @@ input:focus-visible {
 
   .c-top {
     width: 148px;
+  }
+
+  .combo-showcase {
+    padding: 14px 12px;
+  }
+
+  .combo-pair {
+    gap: 8px;
+  }
+
+  .c-combo {
+    width: 120px;
+  }
+
+  .combo-plus {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
   }
 
   .card-body {
