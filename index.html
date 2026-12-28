@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KOOTTANI (கூட்டணி) — Tamil Cinema Card Game</title>
+  <meta name="description" content="A Tamil cinema (Kollywood) multiplayer card game. Play an artist card that shares a movie with the face-up card and name the movie. First empty hand wins.">
+  <meta name="theme-color" content="#09090d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Noto+Sans+Tamil:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="cinema-backdrop" aria-hidden="true">
+    <div class="spotlight spotlight-left"></div>
+    <div class="spotlight spotlight-right"></div>
+    <div class="film-grain"></div>
+    <div class="reel-ornament reel-left"></div>
+    <div class="reel-ornament reel-right"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" id="brandHome" aria-label="Koottani Home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="url(#goldGrad)" stroke-width="2"/>
+            <circle cx="20" cy="20" r="5" fill="url(#goldGrad)"/>
+            <circle cx="20" cy="8.5" r="2.5" fill="url(#goldGrad)"/>
+            <circle cx="20" cy="31.5" r="2.5" fill="url(#goldGrad)"/>
+            <circle cx="8.5" cy="20" r="2.5" fill="url(#goldGrad)"/>
+            <circle cx="31.5" cy="20" r="2.5" fill="url(#goldGrad)"/>
+            <defs>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f7dc88"/>
+                <stop offset="0.5" stop-color="#d4af37"/>
+                <stop offset="1" stop-color="#9b751d"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-en">KOOTTANI</span>
+          <span class="brand-ta" lang="ta">கூட்டணி</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary Navigation">
+        <button type="button" class="nav-pill" id="btnHowTo">
+          <span class="nav-icon" aria-hidden="true">★</span>
+          <span>How to Play</span>
+        </button>
+        <button type="button" class="nav-pill" id="btnCastInfo">
+          <span class="nav-icon" aria-hidden="true">🎬</span>
+          <span>Cast (47)</span>
+        </button>
+        <button type="button" class="nav-pill nav-icon-only" id="btnSound" aria-pressed="true" title="Toggle sound effects" aria-label="Toggle sound effects">
+          <span id="soundIcon" aria-hidden="true">🔊</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell" id="top">
+    <!-- LANDING / HOME SCREEN -->
+    <section id="landingScreen" class="screen landing-screen">
+      <div class="hero-stage">
+        <div class="marquee-badge">
+          <span class="badge-dot"></span>
+          <span>KOLLYWOOD MULTIPLAYER CARD ARENA</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="hero-title-en">KOOTTANI</span>
+          <span class="hero-title-ta" lang="ta">கூட்டணி</span>
+        </h1>
+        <p class="hero-subtitle">Tamil Cinema Card Game</p>
+        <p class="hero-tagline">
+          Connect icons across classic &amp; blockbuster Tamil films. Play an artist who shares a movie with the center card, name the film, and empty your hand first.
+        </p>
+
+        <div class="hero-stats" aria-label="Game highlights">
+          <div class="stat-chip"><strong>47</strong><span>Kollywood Stars</span></div>
+          <div class="stat-chip"><strong>44+</strong><span>Iconic Films</span></div>
+          <div class="stat-chip"><strong>2–4</strong><span>Online Players</span></div>
+        </div>
+      </div>
+
+      <!-- PLAY NOW HUB -->
+      <section class="play-hub glass-panel" id="lobby" aria-label="Play Now">
+        <div class="panel-header">
+          <span class="panel-kicker">STEP ONTO THE SET</span>
+          <h2>Play Now</h2>
+        </div>
+
+        <div class="player-name-field">
+          <label for="me" class="field-label">Your Screen Name</label>
+          <div class="input-frame">
+            <span class="input-prefix" aria-hidden="true">🎭</span>
+            <input id="me" type="text" placeholder="Enter your name (e.g., Thalaivar Fan)" aria-label="Your name" maxlength="14" autocomplete="nickname">
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <!-- Solo vs Computer -->
+          <div class="mode-card mode-featured">
+            <div class="mode-head">
+              <span class="mode-tag">INSTANT MATCH</span>
+              <h3>Solo Showdown</h3>
+              <p>Test your Kollywood film knowledge head-to-head against the AI.</p>
+            </div>
+            <button type="button" id="solo" class="btn btn-gold btn-lg">
+              <span>Play Against Computer</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <!-- Create Multiplayer Room -->
+          <div class="mode-card">
+            <div class="mode-head">
+              <span class="mode-tag">HOST TABLE</span>
+              <h3>Create Room</h3>
+              <p>Open a private online table for 2–4 friends and share the code.</p>
+            </div>
+            <button type="button" id="host" class="btn btn-crimson btn-lg">
+              <span>Create Room</span>
+              <span class="btn-arrow" aria-hidden="true">+</span>
+            </button>
+          </div>
+
+          <!-- Join Multiplayer Room -->
+          <div class="mode-card">
+            <div class="mode-head">
+              <span class="mode-tag">GUEST PASS</span>
+              <h3>Join Room</h3>
+              <p>Have an invite code from a friend? Enter it below to take your seat.</p>
+            </div>
+            <div class="join-group">
+              <input id="code" type="text" class="code-input" placeholder="ROOM CODE" aria-label="Room code" maxlength="8" autocomplete="off">
+              <button type="button" id="join" class="btn btn-outline btn-lg">Join</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lobbyStatus" class="status-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- SHORT GAME INSTRUCTIONS -->
+      <section class="instructions-strip" aria-label="How to play">
+        <div class="section-heading">
+          <span class="panel-kicker">THE RULES OF THE SET</span>
+          <h2>Three Steps to Win</h2>
+        </div>
+        <div class="steps-grid">
+          <article class="rule-card glass-panel">
+            <div class="rule-num">01</div>
+            <h3>Spot the Connection</h3>
+            <p>Look at the face-up Kollywood star in the spotlight and pick a card from your hand who worked with them in the same film.</p>
+          </article>
+          <article class="rule-card glass-panel">
+            <div class="rule-num">02</div>
+            <h3>Name the Movie</h3>
+            <p>Select your artist card, type the shared Tamil movie title, and play it. No movie can be reused twice in one match!</p>
+          </article>
+          <article class="rule-card glass-panel">
+            <div class="rule-num">03</div>
+            <h3>Empty Your Hand</h3>
+            <p>Stuck without a link? Draw a card and pass. In multiplayer, opponents can challenge unlisted claims. First empty hand wins!</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- MULTIPLAYER LOBBY SCREEN -->
+    <section id="roomScreen" class="screen room-screen" hidden aria-label="Multiplayer Lobby">
+      <div id="room" class="lobby-card glass-panel"></div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="screen game-screen" hidden aria-label="Gameplay Arena">
+      <div id="game"></div>
+    </section>
+
+    <!-- GLOBAL STATUS BAR (Accessible live announcements) -->
+    <p id="msg" class="sr-live" aria-live="polite"></p>
+  </main>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="howToModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-panel glass-panel">
+      <button type="button" class="modal-close" data-close="howToModal" aria-label="Close modal">✕</button>
+      <span class="panel-kicker">KOOTTANI RULEBOOK</span>
+      <h2 id="howToTitle">How to Play <span lang="ta">கூட்டணி</span></h2>
+      <div class="modal-body">
+        <p class="modal-lead">Play a card that shares a movie with the face-up card, then type the movie name. First player to empty their hand wins.</p>
+        <ul class="modal-rules">
+          <li><strong>Starting Hand:</strong> Each player is dealt <strong>5 artist cards</strong> (Heroes, Heroines, Comedians, Directors &amp; Music Directors).</li>
+          <li><strong>Making a Match:</strong> If <em>Rajinikanth</em> is face-up and you hold <em>Nelson</em> or <em>Anirudh</em>, select your card and type <code>Jailer</code>!</li>
+          <li><strong>No Repeats:</strong> Once a movie is accepted on the table, it cannot be used again in the same round.</li>
+          <li><strong>Drawing:</strong> If you don't have a valid match, click <strong>Draw &amp; Pass</strong> to draw 1 card.</li>
+          <li><strong>Multiplayer Challenge:</strong> Against friends, if you name a movie outside the built-in list, other players vote to <strong>Accept</strong> or <strong>Challenge</strong> it!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAST ROSTER MODAL -->
+  <div id="castModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="castTitle">
+    <div class="modal-panel modal-wide glass-panel">
+      <button type="button" class="modal-close" data-close="castModal" aria-label="Close modal">✕</button>
+      <span class="panel-kicker">47 TAMIL CINEMA LEGENDS</span>
+      <h2 id="castTitle">The Koottani Deck</h2>
+      <div id="castGrid" class="cast-gallery"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

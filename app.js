@@ -1,0 +1,883 @@
+const G = {
+  Hero: 'rk:Rajinikanth,kh:Kamal Haasan,vj:Vijay,ak:Ajith Kumar,su:Suriya,vk:Vikram,dh:Dhanush,sk:Sivakarthikeyan,vs:Vijay Sethupathi,ka:Karthi,str:Silambarasan TR,ar:Arya',
+  Heroine: 'na:Nayanthara,tr:Trisha,jo:Jyothika,sm:Samantha,sp:Sai Pallavi,ks:Keerthy Suresh,an:Anushka Shetty,as:Aishwarya Rai,ta:Tamannaah,kj:Kajal Aggarwal',
+  Comedian: 'vd:Vadivelu,vv:Vivek,sa:Santhanam,yb:Yogi Babu,so:Soori,go:Goundamani,se:Senthil,rd:Redin Kingsley',
+  Director: 'sh:Shankar,mr:Mani Ratnam,lk:Lokesh Kanagaraj,ne:Nelson,at:Atlee,ve:Vetrimaaran,ks2:Karthik Subbaraj,pr:Pa. Ranjith,mu:A.R. Murugadoss,gm:Gautham Menon,vp:Venkat Prabhu',
+  'Music director': 'arr:A.R. Rahman,ir:Ilaiyaraaja,ani:Anirudh,yu:Yuvan Shankar Raja,hj:Harris Jayaraj,gv:G.V. Prakash'
+};
+
+const F = `Vikram|kh vs su lk ani
+Master|vj vs lk ani
+Leo|vj tr lk ani
+Ghilli|vj tr
+Jailer|rk ne ani yb rd
+Enthiran|rk as sh arr sa
+Sivaji|rk sh arr vv
+Petta|rk vs tr ks2 ani
+Kabali|rk pr
+Indian|kh sh arr go se
+Chandramukhi|rk jo na vd
+Mankatha|ak tr vp yu
+Billa|ak na yu
+Viswasam|ak na yb
+Ghajini|su na mu hj
+Kaakha Kaakha|su jo gm hj
+Singam|su an vv
+Soorarai Pottru|su gv
+Anniyan|vk sh hj vv
+Ponniyin Selvan 1,PS1|vk ka tr as mr arr
+Kaithi|ka lk
+Paiyaa|ka ta yu
+Beast|vj ne ani yb rd
+Doctor|sk ne ani yb rd
+Kolamaavu Kokila,CoCo|na ne ani yb
+Naanum Rowdy Dhaan|vs na ani
+96|vs tr
+Theri|vj sm at gv
+Mersal|vj sm kj at arr vd
+Thuppakki|vj kj mu hj
+Sarkar|vj ks mu arr yb
+Maamannan|vd ks arr
+Asuran|dh ve gv
+Vada Chennai|dh ve
+Maari 2|dh sp yu
+Amaran|sk sp gv
+Remo|sk ks ani yb
+Varuthapadatha Valibar Sangam,VVS|sk so
+Viduthalai Part 1,Viduthalai|so vs ve ir
+Vinnaithaandi Varuvaayaa,VTV|str tr gm arr
+Maanaadu|str vp yu
+Boss Engira Bhaskaran|ar na sa yu
+Sarpatta Parambarai,Sarpatta|ar pr
+Karakattakaran|go se ir`.split('\n').map(l => {
+  const [t, c] = l.split('|');
+  return { n: t.split(','), c: c.split(' ') };
+});
+
+const PHOTO_FALLBACK = {
+  rk: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Rajinikanth_at_Inauguration_of_MGR_Statue_%28cropped%29.jpg/500px-Rajinikanth_at_Inauguration_of_MGR_Statue_%28cropped%29.jpg',
+  kh: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Kamal_Haasan_at_2023_San_Diego_Comic-Con_International_by_Gage_Skidmore%2C_005_%28cropped%29.jpg/500px-Kamal_Haasan_at_2023_San_Diego_Comic-Con_International_by_Gage_Skidmore%2C_005_%28cropped%29.jpg',
+  vj: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/JosephVijay.jpg/500px-JosephVijay.jpg',
+  ak: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Shri_Ajith_Kumar_at_Rashtrapati_Bhavan_Cropped.jpg',
+  su: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Retro_audio_launch_-_Suriya.jpg/500px-Retro_audio_launch_-_Suriya.jpg',
+  vk: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Vikram_at_the_%E2%80%98Kadaram_Kondan%E2%80%99_Press_Meet.jpg/500px-Vikram_at_the_%E2%80%98Kadaram_Kondan%E2%80%99_Press_Meet.jpg',
+  dh: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Dhanush_at_%E2%80%98Asuran%E2%80%99_Success_Meet_%28cropped%29.jpg/500px-Dhanush_at_%E2%80%98Asuran%E2%80%99_Success_Meet_%28cropped%29.jpg',
+  sk: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Sivakarthikeyan_%28cropped%29.jpg/500px-Sivakarthikeyan_%28cropped%29.jpg',
+  vs: 'https://upload.wikimedia.org/wikipedia/commons/e/e9/Vijay_Sethupathi_at_the_premiere_of_Merry_Christmas_2_%28cropped%29.jpg',
+  ka: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Karthi_Sivakumar_at_Nenjil_Thunivirunthal_Audio_Launch_%28cropped%29.jpg/500px-Karthi_Sivakumar_at_Nenjil_Thunivirunthal_Audio_Launch_%28cropped%29.jpg',
+  str: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Silambarasan_TR_%28cropped%29.jpg/500px-Silambarasan_TR_%28cropped%29.jpg',
+  ar: 'https://upload.wikimedia.org/wikipedia/commons/5/58/Arya_viewing_CCL_match%2C_India_%28cropped%29.jpg',
+  na: 'https://upload.wikimedia.org/wikipedia/commons/f/fb/Nayanthara_in_2023_%28cropped%29.jpg',
+  tr: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Trisha_Krishnan_at_PS1_pre_release_event_%283%29_%28cropped%29.jpg/500px-Trisha_Krishnan_at_PS1_pre_release_event_%283%29_%28cropped%29.jpg',
+  jo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Jyothika_%28actress%29_%282019%29_02.jpg/500px-Jyothika_%28actress%29_%282019%29_02.jpg',
+  sm: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Samantha_at_Kushi_Musical_concert_%282%29_%28cropped%29.jpg/500px-Samantha_at_Kushi_Musical_concert_%282%29_%28cropped%29.jpg',
+  sp: 'https://upload.wikimedia.org/wikipedia/commons/f/f6/Sai_Pallavi_at_Ramayana_special_event_in_September_2026_%28cropped%29.jpg',
+  ks: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Keerthy_Suresh_at_Bhola_Shankar_pre_release_event_%28cropped%29.jpg/500px-Keerthy_Suresh_at_Bhola_Shankar_pre_release_event_%28cropped%29.jpg',
+  an: 'https://upload.wikimedia.org/wikipedia/commons/6/6f/Anushka_Shetty_first_look_Baahubali_2_%28cropped%29.jpg',
+  as: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Aishwarya_Rai_Cannes_2017.jpg/500px-Aishwarya_Rai_Cannes_2017.jpg',
+  ta: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Tamannaah_Bhatia_at_a_song_launch_from_the_film_Vedaa_%28cropped%29.jpg',
+  kj: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Kajal_Aggarwal_at_Bhagavanth_Kesari_Trailer_Launch_%281%29.jpg/500px-Kajal_Aggarwal_at_Bhagavanth_Kesari_Trailer_Launch_%281%29.jpg',
+  vd: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Vadivelu_1_at_Trailer_%26_HD_Songs_Launch_of_Kaththi_Sandai_%28cropped%29.jpg/500px-Vadivelu_1_at_Trailer_%26_HD_Songs_Launch_of_Kaththi_Sandai_%28cropped%29.jpg',
+  vv: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Vivek_at_the_Ezhumin_Press_Meet.jpg/500px-Vivek_at_the_Ezhumin_Press_Meet.jpg',
+  sa: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Santhanam_at_the_%E2%80%98A1%E2%80%99_Press_Meet_%28cropped%29.jpg/500px-Santhanam_at_the_%E2%80%98A1%E2%80%99_Press_Meet_%28cropped%29.jpg',
+  yb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yogi_Babu_at_the_Sema_Press_Meet.jpg/500px-Yogi_Babu_at_the_Sema_Press_Meet.jpg',
+  so: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Soori_at_Marudhu_Press_Meet.jpg/500px-Soori_at_Marudhu_Press_Meet.jpg',
+  go: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Goundar-2_%28cropped%29.jpg/500px-Goundar-2_%28cropped%29.jpg',
+  se: 'https://upload.wikimedia.org/wikipedia/commons/d/d8/Senthil_at_Producer_AL_Alagappan_%26_Valliammai_60th_Wedding_Day_Function.jpg',
+  rd: 'https://images.filmibeat.com/img/popcorn/profile_photos/redin-kingsley-20211008111618-44680.jpg',
+  sh: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Shankar_at_the_2.0_Trailer_Launch.jpg/500px-Shankar_at_the_2.0_Trailer_Launch.jpg',
+  mr: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Mani_Ratnam_and_Suhasini_At_The_Vaanam_Kottatum_Audio_Launch2_%28cropped%29.jpg/500px-Mani_Ratnam_and_Suhasini_At_The_Vaanam_Kottatum_Audio_Launch2_%28cropped%29.jpg',
+  lk: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Lokesh_Kanagaraj_at_The_Zee_Cine_Awards.jpg/500px-Lokesh_Kanagaraj_at_The_Zee_Cine_Awards.jpg',
+  ne: 'https://upload.wikimedia.org/wikipedia/commons/8/83/Nelson_Dilipkumar.png',
+  at: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Atlee_in_2024.jpg',
+  ve: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Vetrimaaran_%28cropped%29.jpg/500px-Vetrimaaran_%28cropped%29.jpg',
+  ks2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Karthik_Subbaraj_at_Iraivi_Press_Meet.jpg/500px-Karthik_Subbaraj_at_Iraivi_Press_Meet.jpg',
+  pr: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Tamil_Director_Pa._Ranjith.jpg/500px-Tamil_Director_Pa._Ranjith.jpg',
+  mu: 'https://upload.wikimedia.org/wikipedia/commons/5/54/Murugadoss.jpg',
+  gm: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Gautham_Menon_at_Dhuruvangal_Pathinaaru_Success_Meet_%28cropped%29.jpg/500px-Gautham_Menon_at_Dhuruvangal_Pathinaaru_Success_Meet_%28cropped%29.jpg',
+  vp: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Venkat_Prabhu_at_Damaal_Dumeel_Audio_Launch.jpg/500px-Venkat_Prabhu_at_Damaal_Dumeel_Audio_Launch.jpg',
+  arr: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/AR_Rahman_at_Premier_Futsal_Press_Meet_%28cropped%29.jpg/500px-AR_Rahman_at_Premier_Futsal_Press_Meet_%28cropped%29.jpg',
+  ir: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Ilaiyaraaja_at_Merku_Thodarchi_Malai_Press_Meet_%28cropped%29.jpg/500px-Ilaiyaraaja_at_Merku_Thodarchi_Malai_Press_Meet_%28cropped%29.jpg',
+  ani: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Anirudh_Ravichander_at_Audi_Ritz_Style_Awards_2017_%28cropped%29.jpg/500px-Anirudh_Ravichander_at_Audi_Ritz_Style_Awards_2017_%28cropped%29.jpg',
+  yu: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Yuvan_Shankar_Raja_exclusive_HQ_Photos_Silverscreen.jpg/500px-Yuvan_Shankar_Raja_exclusive_HQ_Photos_Silverscreen.jpg',
+  hj: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Harris_Jayaraj_at_Gethu_Audio_Launch_%28cropped%29.jpg/500px-Harris_Jayaraj_at_Gethu_Audio_Launch_%28cropped%29.jpg',
+  gv: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/GvWikipedia.jpg/500px-GvWikipedia.jpg'
+};
+
+const P = {};
+for (const r in G) {
+  for (const x of G[r].split(',')) {
+    const [i, n] = x.split(':');
+    P[i] = { n, r };
+  }
+}
+
+const $ = s => document.querySelector(s);
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const links = (a, b) => F.filter(f => f.c.includes(a) && f.c.includes(b));
+const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+let S = null;
+let V = null;
+let me = 0;
+let conns = [];
+let guests = [];
+let link = null;
+let peer = null;
+let solo = false;
+let sel = null;
+let names = [];
+let currentRoomCode = '';
+let soundEnabled = true;
+let audioCtx = null;
+let botTimer = null;
+
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === 'select') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (type === 'play') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+        g.gain.setValueAtTime(0.07, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+        o.start(now + idx * 0.08);
+        o.stop(now + idx * 0.08 + 0.3);
+      });
+    }
+  } catch (_) {}
+}
+
+function say(t) {
+  const msgEl = $('#msg');
+  if (msgEl) msgEl.textContent = t;
+  const lobbyStatus = $('#lobbyStatus');
+  if (lobbyStatus) lobbyStatus.textContent = t;
+}
+
+function showScreen(screen) {
+  $('#landingScreen').hidden = screen !== 'landing';
+  $('#roomScreen').hidden = screen !== 'room';
+  $('#gameScreen').hidden = screen !== 'game';
+}
+
+function initials(name) {
+  const parts = String(name || '?').trim().split(/\s+/);
+  return (parts[0]?.[0] || '?').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
+}
+
+window.handleImgError = function (img, id) {
+  if (!img.dataset.triedFallback && PHOTO_FALLBACK[id]) {
+    img.dataset.triedFallback = '1';
+    img.src = PHOTO_FALLBACK[id];
+    return;
+  }
+  const artist = P[id];
+  const fallback = document.createElement('div');
+  fallback.className = 'card-fallback';
+  fallback.textContent = artist ? artist.n[0] : '?';
+  img.replaceWith(fallback);
+};
+
+function card(id, extraClass = '', interactive = true) {
+  const artist = P[id];
+  const slug = norm(artist.n);
+  const inner = `
+    <span class="c-sel-tag">Selected</span>
+    <div class="card-photo-wrap">
+      <img src="photos/${slug}.jpg" alt="${esc(artist.n)}" loading="lazy" onerror="handleImgError(this,'${id}')">
+      <div class="card-photo-vignette"></div>
+    </div>
+    <div class="card-body">
+      <span class="card-role">${esc(artist.r)}</span>
+      <span class="card-name">${esc(artist.n)}</span>
+    </div>
+  `;
+  if (!interactive) {
+    return `<div class="c ${extraClass}" data-id="${id}">${inner}</div>`;
+  }
+  return `<button type="button" class="c ${extraClass}" data-id="${id}">${inner}</button>`;
+}
+
+// ---------- CORE GAME ENGINE (Preserved Rules & Multiplayer State) ----------
+function draw(i) {
+  if (!S.deck.length) {
+    S.deck = S.pile.sort(() => Math.random() - 0.5);
+    S.pile = [];
+  }
+  if (S.deck.length) S.hands[i].push(S.deck.pop());
+}
+
+function start() {
+  sel = null;
+  if (!solo && guests.length) {
+    names = [names[0], ...guests.map(g => g.name)];
+    conns = guests.map((g, idx) => {
+      g.index = idx + 1;
+      return g.conn;
+    });
+  }
+  const deck = Object.keys(P).sort(() => Math.random() - 0.5);
+  S = {
+    deck,
+    pile: [],
+    hands: names.map(() => []),
+    turn: 0,
+    used: [],
+    pending: null,
+    done: false,
+    msg: 'Game started. Match an artist sharing a movie!'
+  };
+  for (let k = 0; k < 5; k++) names.forEach((_, i) => draw(i));
+  S.top = S.deck.pop();
+  playTone('play');
+  send();
+}
+
+function view(i) {
+  return {
+    me: i,
+    names,
+    counts: S.hands.map(h => h.length),
+    hand: S.hands[i],
+    top: S.top,
+    turn: S.turn,
+    msg: S.msg,
+    done: S.done,
+    pending: S.pending,
+    used: S.used,
+    deckCount: S.deck.length
+  };
+}
+
+function send() {
+  if (botTimer) {
+    clearTimeout(botTimer);
+    botTimer = null;
+  }
+  conns.forEach((c, i) => {
+    if (c && c.open) c.send(view(i + 1));
+  });
+  render(view(0));
+  if (solo && S.turn === 1 && !S.done) botTimer = setTimeout(bot, 1300);
+}
+
+function next(m) {
+  S.msg = m;
+  S.pending = null;
+  let n = S.turn;
+  do n = (n + 1) % names.length;
+  while (n && !solo && (!conns[n - 1] || !conns[n - 1].open) && n !== S.turn);
+  S.turn = n;
+  send();
+}
+
+function place(i, id, m) {
+  const h = S.hands[i];
+  const k = h.indexOf(id);
+  if (k < 0) return;
+  h.splice(k, 1);
+  S.pile.push(S.top);
+  S.top = id;
+  if (!h.length) {
+    S.done = true;
+    S.pending = null;
+    S.msg = m + ' ' + names[i] + ' won!';
+    return send();
+  }
+  next(m);
+}
+
+// Only the host runs this, so guests cannot change the game themselves
+function act(i, a) {
+  if (!S || S.done) return;
+  const p = S.pending;
+  if (a.t === 'vote') {
+    if (!p || i === p.by) return;
+    if (a.ok) return place(p.by, p.id, names[i] + ' accepted ' + p.film + '.');
+    draw(p.by);
+    return next(names[i] + ' rejected ' + p.film + '.');
+  }
+  if (i !== S.turn || p) return;
+  const nm = names[i];
+  if (a.t === 'draw') {
+    draw(i);
+    return next(nm + ' drew a card.');
+  }
+  if (!S.hands[i].includes(a.id)) return;
+  const t = String(a.film).slice(0, 60);
+  const f = links(a.id, S.top).find(f => f.n.some(n => norm(n) === norm(t)));
+  if (f) {
+    if (S.used.includes(f.n[0])) {
+      S.msg = f.n[0] + ' is already used.';
+      return send();
+    }
+    S.used.push(f.n[0]);
+    return place(i, a.id, nm + ' played ' + P[a.id].n + ' (' + f.n[0] + ').');
+  }
+  if (solo) {
+    draw(i);
+    return next('Not in the list. ' + nm + ' drew a card.');
+  }
+  S.pending = { by: i, id: a.id, film: t };
+  S.msg = nm + ' says ' + P[a.id].n + ' matches with "' + t + '".';
+  send();
+}
+
+function bot() {
+  botTimer = null;
+  if (!S || S.done || !solo) return;
+  for (const id of S.hands[1]) {
+    const f = links(id, S.top).find(f => !S.used.includes(f.n[0]));
+    if (f) {
+      S.used.push(f.n[0]);
+      return place(1, id, 'Computer played ' + P[id].n + ' (' + f.n[0] + ').');
+    }
+  }
+  draw(1);
+  next('Computer drew a card.');
+}
+
+const move = a => (link ? link.send(a) : act(0, a));
+
+// ---------- LOBBY & ROOM RENDERING ----------
+function copyRoomCode(code, btn) {
+  const finish = () => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(finish).catch(() => {});
+  } else {
+    const tmp = document.createElement('input');
+    tmp.value = code;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
+    finish();
+  }
+}
+
+function renderLobbyView({ code, playerNames, isHost }) {
+  showScreen('room');
+  const slots = [0, 1, 2, 3].map(idx => {
+    const pname = playerNames[idx];
+    if (pname) {
+      const roleLabel = idx === 0 ? 'Host • Online' : 'Player • Connected';
+      return `
+        <div class="player-slot is-filled">
+          <div class="avatar-badge">${esc(initials(pname))}</div>
+          <div class="slot-info">
+            <div class="slot-name">${esc(pname)}${idx === 0 ? ' 👑' : ''}</div>
+            <div class="slot-meta"><span class="status-dot"></span><span>${roleLabel}</span></div>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="player-slot is-waiting">
+        <div class="avatar-badge slot-empty">?</div>
+        <div class="slot-info">
+          <div class="slot-name">Open Seat</div>
+          <div class="slot-meta"><span class="status-dot waiting"></span><span>Waiting for player…</span></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const canStart = playerNames.length >= 2;
+
+  $('#room').innerHTML = `
+    <div class="lobby-top">
+      <div>
+        <span class="panel-kicker">MULTIPLAYER GREEN ROOM</span>
+        <h2 style="margin:0;font-family:var(--font-display)">Table Lobby</h2>
+      </div>
+      <div class="room-code-box">
+        <div>
+          <div style="font-size:0.68rem;letter-spacing:0.14em;color:var(--text-muted);text-transform:uppercase;">Room Code</div>
+          <div class="room-code-value">${esc(code)}</div>
+        </div>
+        <button type="button" id="copyCode" class="btn btn-outline">Copy Code</button>
+      </div>
+    </div>
+
+    <div class="lobby-players-grid">${slots}</div>
+
+    <div class="lobby-actions">
+      <div class="waiting-pill">
+        <span class="status-dot ${canStart ? '' : 'waiting'}"></span>
+        <span>${isHost
+          ? (canStart ? `${playerNames.length}/4 players ready on set` : 'Share the room code — waiting for at least 1 friend…')
+          : 'Connected! Waiting for the host to start…'}</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="leaveRoom" class="btn btn-ghost">Leave Room</button>
+        ${isHost ? `<button type="button" id="go" class="btn btn-gold btn-lg" ${canStart ? '' : 'disabled'}>Start Game</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  $('#copyCode').onclick = () => copyRoomCode(code, $('#copyCode'));
+  $('#leaveRoom').onclick = () => leaveSession();
+  if (isHost && $('#go')) {
+    $('#go').onclick = start;
+  }
+}
+
+function broadcastLobby() {
+  const playerNames = [names[0], ...guests.map(g => g.name)];
+  renderLobbyView({ code: currentRoomCode, playerNames, isHost: true });
+  guests.forEach(g => {
+    if (g.conn && g.conn.open) {
+      g.conn.send({ t: 'lobby', code: currentRoomCode, names: playerNames });
+    }
+  });
+}
+
+function leaveSession(statusMessage = '') {
+  if (botTimer) {
+    clearTimeout(botTimer);
+    botTimer = null;
+  }
+  if (link) {
+    try { link.close(); } catch (_) {}
+  }
+  conns.forEach(c => {
+    try { if (c) c.close(); } catch (_) {}
+  });
+  if (peer) {
+    try { peer.destroy(); } catch (_) {}
+  }
+  S = null;
+  V = null;
+  me = 0;
+  conns = [];
+  guests = [];
+  link = null;
+  peer = null;
+  solo = false;
+  sel = null;
+  names = [];
+  currentRoomCode = '';
+  $('#solo').disabled = false;
+  $('#join').disabled = false;
+  $('#host').disabled = false;
+  $('#room').innerHTML = '';
+  $('#game').innerHTML = '';
+  say(typeof statusMessage === 'string' ? statusMessage : '');
+  showScreen('landing');
+}
+
+// ---------- GAMEPLAY RENDERER ----------
+function render(v) {
+  V = v;
+  me = v.me;
+  showScreen('game');
+  say(v.msg);
+
+  if (sel && !v.hand.includes(sel)) {
+    sel = null;
+  }
+
+  const mine = v.turn === me && !v.pending && !v.done;
+  const p = v.pending;
+
+  if (v.done) {
+    if (v.counts[me] === 0) playTone('win');
+  }
+
+  const turnLabel = v.done
+    ? 'Match Complete'
+    : p
+      ? 'Vote in Progress'
+      : v.turn === me
+        ? 'Your Turn'
+        : `${esc(v.names[v.turn])}'s Turn`;
+
+  const opponentsHtml = v.names
+    .map((n, idx) => ({ n, idx, count: v.counts[idx] }))
+    .filter(o => o.idx !== me)
+    .map(o => {
+      const miniCards = Array.from({ length: Math.min(o.count, 7) })
+        .map(() => '<span class="mini-back" aria-hidden="true"></span>')
+        .join('');
+      const isTurn = !v.done && v.turn === o.idx;
+      return `
+        <div class="opponent-card ${isTurn ? 'is-turn' : ''}">
+          <div class="opp-profile">
+            <div class="avatar-badge">${esc(initials(o.n))}</div>
+            <div style="min-width:0">
+              <div class="opp-name">${esc(o.n)}</div>
+              <div class="opp-sub">${isTurn ? 'Playing now…' : 'Waiting'}</div>
+            </div>
+          </div>
+          <div class="opp-cards-visual">
+            <div class="mini-fan">${miniCards}</div>
+            <span class="count-badge" title="${o.count} cards left">${o.count}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  const usedHtml = v.used && v.used.length
+    ? v.used.map(f => `<span class="film-chip">${esc(f)}</span>`).join('')
+    : '<span class="film-chip">None yet</span>';
+
+  const topName = P[v.top] ? P[v.top].n : '';
+  const selName = sel && P[sel] ? P[sel].n : '';
+
+  const endgameHtml = v.done ? (() => {
+    const winnerIdx = v.counts.findIndex(c => c === 0);
+    const iWon = winnerIdx === me;
+    const winnerName = winnerIdx >= 0 ? v.names[winnerIdx] : 'Winner';
+    const scorePills = v.names.map((n, i) =>
+      `<span class="score-pill"><strong>${esc(n)}</strong>: ${v.counts[i]} cards left</span>`
+    ).join('');
+    return `
+      <div class="endgame-banner ${iWon ? '' : 'is-loss'}">
+        <div class="endgame-badge">${iWon ? '🏆' : '🎬'}</div>
+        <h2>${iWon ? 'Blockbuster Victory!' : `${esc(winnerName)} Wins the Cut!`}</h2>
+        <p class="endgame-sub">${esc(v.msg)}</p>
+        <div class="endgame-scores">${scorePills}</div>
+        <div class="endgame-actions">
+          ${!link ? '<button type="button" id="again" class="btn btn-gold btn-lg">Play Again</button>' : ''}
+          <button type="button" id="backHomeEnd" class="btn btn-outline btn-lg">Back to Home</button>
+        </div>
+      </div>
+    `;
+  })() : '';
+
+  const voteHtml = p && p.by !== me ? `
+    <div class="vote-dock glass-panel">
+      <div>
+        <span class="panel-kicker">OPPONENT CLAIM</span>
+        <div style="font-weight:700">
+          ${esc(v.names[p.by])} played <strong>${esc(P[p.id].n)}</strong> claiming <em>"${esc(p.film)}"</em>
+        </div>
+      </div>
+      <div class="vote-actions">
+        <button type="button" id="yes" class="btn btn-gold">Accept Movie</button>
+        <button type="button" id="no" class="btn btn-crimson">Challenge</button>
+      </div>
+    </div>
+  ` : '';
+
+  const actionDockHtml = mine ? `
+    <div class="action-dock glass-panel">
+      <div class="action-context" id="selContext">
+        ${selName
+          ? `<span>Connecting <strong>${esc(topName)}</strong> &amp; <strong>${esc(selName)}</strong></span>`
+          : `<span>Step 1: Select an artist card from your hand below to match <strong>${esc(topName)}</strong></span>`}
+        <span>Your cards: <strong>${v.counts[me]}</strong></span>
+      </div>
+      <form class="play-form" id="playForm">
+        <input id="film" class="movie-input" placeholder="Type shared Tamil movie name (e.g. Jailer, Vikram)…" aria-label="Movie name" autocomplete="off">
+        <button type="submit" class="btn btn-gold btn-lg">Play Card</button>
+        <button type="button" id="draw" class="btn btn-outline btn-lg">Draw &amp; Pass</button>
+      </form>
+    </div>
+  ` : (!v.done && !p ? `
+    <div class="action-dock glass-panel">
+      <div class="action-context">
+        <span>Waiting for <strong>${esc(v.names[v.turn])}</strong> to make a move…</span>
+        <span>Your cards: <strong>${v.counts[me]}</strong></span>
+      </div>
+    </div>
+  ` : '');
+
+  $('#game').innerHTML = `
+    <div class="game-shell">
+      <div class="game-hud glass-panel">
+        <span class="turn-pill ${mine ? 'your-turn' : ''}">${turnLabel}</span>
+        <div class="hud-message">${esc(v.msg)}</div>
+        <button type="button" id="leaveGame" class="btn btn-ghost">Leave</button>
+      </div>
+
+      <div class="opponents-row">${opponentsHtml}</div>
+
+      ${endgameHtml}
+
+      <div class="cinema-table">
+        <div class="table-side table-side-left">
+          <div class="deck-stack">
+            <div class="card-back-art" aria-hidden="true">கூ</div>
+            <div class="deck-meta">
+              <strong>Koottani Deck</strong>
+              <span>${typeof v.deckCount === 'number' ? `${v.deckCount} cards in draw pile` : 'Draw pile active'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-spotlight">
+          <span class="spotlight-label">In The Spotlight</span>
+          ${card(v.top, 'c-top', false)}
+        </div>
+
+        <div class="table-side table-side-right">
+          <div class="used-films-box">
+            <span class="used-label">Used Movies (${v.used ? v.used.length : 0})</span>
+            <div class="used-chips">${usedHtml}</div>
+          </div>
+        </div>
+      </div>
+
+      ${voteHtml}
+      ${actionDockHtml}
+
+      <section class="hand-section glass-panel" aria-label="Your Hand">
+        <div class="hand-header">
+          <h3>Your Hand (${esc(v.names[me])})</h3>
+          <span style="font-size:0.84rem;color:var(--text-muted)">${v.hand.length} card${v.hand.length === 1 ? '' : 's'}</span>
+        </div>
+        <div class="hand-grid" id="handGrid">
+          ${v.hand.map(id => card(id, `c-hand ${id === sel ? 'sel' : ''}`, true)).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+
+  const on = (q, fn) => {
+    const el = $(q);
+    if (el) el.onclick = fn;
+  };
+
+  on('#draw', () => {
+    playTone('select');
+    move({ t: 'draw' });
+  });
+  on('#yes', () => {
+    playTone('play');
+    move({ t: 'vote', ok: true });
+  });
+  on('#no', () => {
+    playTone('select');
+    move({ t: 'vote', ok: false });
+  });
+  on('#again', start);
+  on('#leaveGame', () => leaveSession());
+  on('#backHomeEnd', () => leaveSession());
+
+  if (mine) {
+    document.querySelectorAll('#handGrid .c').forEach(btn => {
+      btn.onclick = () => {
+        sel = btn.dataset.id;
+        playTone('select');
+        document.querySelectorAll('#handGrid .sel').forEach(x => x.classList.remove('sel'));
+        btn.classList.add('sel');
+        const ctxEl = $('#selContext');
+        if (ctxEl && P[sel]) {
+          ctxEl.innerHTML = `
+            <span>Connecting <strong>${esc(topName)}</strong> &amp; <strong>${esc(P[sel].n)}</strong></span>
+            <span>Your cards: <strong>${v.counts[me]}</strong></span>
+          `;
+        }
+        const filmInput = $('#film');
+        if (filmInput && !filmInput.value) filmInput.focus();
+      };
+    });
+
+    const form = $('#playForm');
+    if (form) {
+      form.onsubmit = e => {
+        e.preventDefault();
+        const film = $('#film').value.trim();
+        if (!v.hand.includes(sel) || !film) {
+          say('Pick an artist card and type a shared movie name.');
+          const hudMsg = $('.hud-message');
+          if (hudMsg) hudMsg.textContent = 'Pick an artist card and type a shared movie name.';
+          return;
+        }
+        playTone('play');
+        move({ t: 'play', id: sel, film });
+      };
+    }
+  }
+}
+
+// ---------- LANDING & PEERJS HANDLERS ----------
+const myName = d => $('#me').value.trim() || d;
+const fail = () => {
+  say('Connection failed. Check the room code and internet, then try again.');
+  $('#solo').disabled = false;
+  $('#join').disabled = false;
+  $('#host').disabled = false;
+};
+
+$('#solo').onclick = () => {
+  solo = true;
+  names = [myName('You'), 'Computer'];
+  playTone('select');
+  start();
+};
+
+$('#host').onclick = () => {
+  const code = Math.random().toString(36).slice(2, 7).toUpperCase();
+  currentRoomCode = code;
+  solo = false;
+  guests = [];
+  conns = [];
+  names = [myName('Host')];
+  say('Opening table…');
+  $('#solo').disabled = $('#join').disabled = $('#host').disabled = true;
+
+  peer = new Peer('koottani-' + code);
+  peer.on('error', fail);
+  peer.on('open', () => {
+    say('');
+    renderLobbyView({ code, playerNames: names, isHost: true });
+  });
+
+  peer.on('connection', c => {
+    let guestEntry = null;
+    c.on('data', d => {
+      if (d && d.t === 'hi') {
+        if (S || guests.length >= 3) {
+          return c.close();
+        }
+        const gName = String(d.name || 'Friend').slice(0, 14);
+        guestEntry = { name: gName, conn: c, index: 0 };
+        guests.push(guestEntry);
+        broadcastLobby();
+      } else if (guestEntry && guestEntry.index) {
+        act(guestEntry.index, d);
+      }
+    });
+
+    c.on('close', () => {
+      if (!guestEntry) return;
+      if (!S) {
+        guests = guests.filter(g => g !== guestEntry);
+        broadcastLobby();
+        return;
+      }
+      if (!S.done && guestEntry.index) {
+        const i = guestEntry.index;
+        if (S.pending && S.pending.by === i) S.pending = null;
+        S.msg = names[i] + ' left.';
+        S.turn === i ? next(S.msg) : send();
+      }
+    });
+  });
+};
+
+$('#join').onclick = () => {
+  const code = $('#code').value.trim().toUpperCase();
+  if (!code) return say('Please enter a room code.');
+  currentRoomCode = code;
+  solo = false;
+  say('Joining room ' + code + '…');
+  $('#solo').disabled = $('#join').disabled = $('#host').disabled = true;
+
+  peer = new Peer();
+  peer.on('error', fail);
+  peer.on('open', () => {
+    link = peer.connect('koottani-' + code, { reliable: true });
+    link.on('open', () => {
+      say('Joined. Waiting for the host to start.');
+      renderLobbyView({ code, playerNames: [myName('Friend')], isHost: false });
+      link.send({ t: 'hi', name: myName('Friend') });
+    });
+    link.on('data', data => {
+      if (data && data.t === 'lobby') {
+        renderLobbyView({ code: data.code || code, playerNames: data.names || [], isHost: false });
+      } else {
+        render(data);
+      }
+    });
+    link.on('close', () => {
+      leaveSession('Table closed or full. Try another room code or host a new table.');
+    });
+  });
+};
+
+// Allow Enter key in Room Code field to trigger Join
+$('#code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    $('#join').click();
+  }
+});
+
+// ---------- MODALS & TOPBAR NAVIGATION ----------
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = false;
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = true;
+}
+
+$('#btnHowTo').onclick = () => openModal('howToModal');
+
+$('#btnCastInfo').onclick = () => {
+  const grid = $('#castGrid');
+  if (grid && !grid.dataset.built) {
+    grid.innerHTML = Object.keys(P).map(id => card(id, '', false)).join('');
+    grid.dataset.built = '1';
+  }
+  openModal('castModal');
+};
+
+$('#btnSound').onclick = () => {
+  soundEnabled = !soundEnabled;
+  $('#btnSound').setAttribute('aria-pressed', String(soundEnabled));
+  $('#soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) playTone('select');
+};
+
+$('#brandHome').onclick = e => {
+  e.preventDefault();
+  if (!S && !peer) {
+    showScreen('landing');
+  }
+};
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => closeModal(btn.dataset.close);
+});
+
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.onclick = e => {
+    if (e.target === backdrop) backdrop.hidden = true;
+  };
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop').forEach(m => { m.hidden = true; });
+  }
+});
