@@ -1393,16 +1393,6 @@ body.in-game #game {
   color: #fca5a5;
 }
 
-.c-ind-badge.ind-malayalam {
-  border-color: rgba(16, 185, 129, 0.62);
-  color: #6ee7b7;
-}
-
-.c-ind-badge.ind-kannada {
-  border-color: rgba(245, 158, 11, 0.68);
-  color: #fcd34d;
-}
-
 .card-photo-wrap {
   position: relative;
   width: 100%;
