@@ -50,7 +50,7 @@ Kaithi|ka lk|Tamil
 Paiyaa|ka ta yu|Tamil
 Beast|vj ph ne ani yb rd|Tamil
 Doctor|sk ne ani yb rd|Tamil
-Kolamaavu Kokila,CoCo|na ne ani yb|Tamil
+Kolamaavu Kokila,CoCo|na ne ani yb rd|Tamil
 Naanum Rowdy Dhaan|vs na ani|Tamil
 96|vs tr|Tamil
 Theri|vj sm at gv|Tamil
@@ -122,9 +122,9 @@ Janatha Garage|ntr sm dsp|Telugu
 Aravinda Sametha|ntr ph tri thm|Telugu
 Gabbar Singh|pk shh br dsp|Telugu
 Attarintiki Daredi|pk sm tri br dsp|Telugu
-Kick|rt br|Telugu
+Kick|rt br thm|Telugu
 Dhamaka|rt sl|Telugu
-Vikramarkudu|rt an ssr|Telugu
+Vikramarkudu|rt an ssr br|Telugu
 Race Gurram|aa shh br thm|Telugu
 Waltair Veerayya|ch rt shh dsp|Telugu
 Sye Raa Narasimha Reddy|ch na ta vs|Telugu
@@ -137,7 +137,34 @@ Geethanjali|nag mr ir|Telugu
 Manam|nag sm|Telugu
 Seethamma Vakitlo Sirimalle Chettu,SVSC|ven mb sm|Telugu
 Sarrainodu|aa dsp|Telugu
-Drushyam|ven|Telugu`.split('\n').map(l => {
+Drushyam|ven|Telugu
+Velaiilla Pattadhari,VIP|dh ani vv|Tamil
+Aadhavan|su na vd hj|Tamil
+Sachien|vj vd dsp|Tamil
+Pokkiri|vj vd|Tamil
+Kaththi|vj sm mu ani|Tamil
+Bigil|vj na at arr yb|Tamil
+Maari|dh kj ani|Tamil
+3|dh shh ani|Tamil
+Nanban|vj sh hj|Tamil
+OK Kanmani,O Kadhal Kanmani|dq mr arr|Tamil
+Thug Life|kh str tr mr arr|Tamil
+Indian 2|kh sh ani|Tamil
+Saamy|vk tr hj vv|Tamil
+Vettaiyaadu Vilaiyaadu|kh gm hj|Tamil
+Rajini Murugan|sk so|Tamil
+Thilalangadi|jr vd ta yu|Tamil
+Kanthaswamy|vk dsp vd|Tamil
+2.0|rk sh arr|Tamil
+Darbar|rk na mu ani yb|Tamil
+Annaatthe|rk na ks so|Tamil
+Oru Kal Oru Kannadi,OKOK|sa hj|Tamil
+Julayi|aa tri dsp br|Telugu
+S/O Satyamurthy,Son of Satyamurthy|aa tri dsp br|Telugu
+Bheemla Nayak|pk tri thm|Telugu
+Agnyaathavaasi|pk tri ani|Telugu
+Baadshah|ntr kj br thm|Telugu
+Brindavanam|ntr kj sm thm|Telugu`.split('\n').map(l => {
   const parts = l.split('|');
   const [t, c, ind] = parts;
   return { n: t.split(','), c: c.split(' '), ind: (ind || 'Tamil').split(',') };
@@ -245,7 +272,27 @@ for (const r in G) {
 
 const $ = s => document.querySelector(s);
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const links = (a, b) => F.filter(f => f.c.includes(a) && f.c.includes(b));
+const links = (a, b) => (a && b && a !== b) ? F.filter(f => f.c.includes(a) && f.c.includes(b)) : [];
+
+// Role-agnostic match finder used by AI to evaluate every card and movie equally
+function findValidMatches(hand, topCard, usedFilms) {
+  const matches = [];
+  if (!Array.isArray(hand) || !topCard) return matches;
+  const used = usedFilms || [];
+  const seen = new Set();
+  for (const id of hand) {
+    if (!id || id === topCard) continue;
+    for (const f of links(id, topCard)) {
+      const title = f.n[0];
+      if (used.includes(title)) continue;
+      const key = `${id}::${norm(title)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      matches.push({ id, film: title });
+    }
+  }
+  return matches;
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 
 let S = null;
@@ -512,12 +559,11 @@ function act(i, a) {
 function bot() {
   botTimer = null;
   if (!S || S.done || !solo) return;
-  for (const id of S.hands[1]) {
-    const f = links(id, S.top).find(f => !S.used.includes(f.n[0]));
-    if (f) {
-      S.used.push(f.n[0]);
-      return place(1, id, 'Computer played ' + P[id].n + ' (' + f.n[0] + ').', f.n[0]);
-    }
+  const validMoves = findValidMatches(S.hands[1], S.top, S.used);
+  if (validMoves.length) {
+    const pick = validMoves[Math.floor(Math.random() * validMoves.length)];
+    S.used.push(pick.film);
+    return place(1, pick.id, 'Computer played ' + P[pick.id].n + ' (' + pick.film + ').', pick.film);
   }
   draw(1);
   next('Computer drew a card.');
