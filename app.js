@@ -1,23 +1,23 @@
 const G = {
-  Hero: 'rk:Rajinikanth,kh:Kamal Haasan,vj:Vijay,ak:Ajith Kumar,su:Suriya,vk:Vikram,dh:Dhanush,sk:Sivakarthikeyan,vs:Vijay Sethupathi,ka:Karthi,str:Silambarasan TR,ar:Arya,jr:Jayam Ravi,vis:Vishal,pr2:Pradeep Ranganathan,sjs:S.J. Suryah,ml:Mohanlal,ff:Fahadh Faasil,tt:Tovino Thomas,sg:Suresh Gopi,sw:Soubin Shahir,jj:Joju George,prb:Prabhas,aa:Allu Arjun,mb:Mahesh Babu,ntr:Jr NTR,rc:Ram Charan,pk:Pawan Kalyan,nn:Nani,vjd:Vijay Deverakonda,rt:Ravi Teja,ch:Chiranjeevi,nag:Nagarjuna,ven:Venkatesh,bal:Balakrishna,rn:Rana Daggubati,dq:Dulquer Salmaan,ps:Prithviraj Sukumaran',
-  Heroine: 'na:Nayanthara,tr:Trisha,jo:Jyothika,sm:Samantha,sp:Sai Pallavi,ks:Keerthy Suresh,an:Anushka Shetty,as:Aishwarya Rai,ta:Tamannaah,kj:Kajal Aggarwal,mw:Manju Warrier,pt:Parvathy Thiruvothu,mb2:Mamitha Baiju,apn:Aparna Balamurali,ais:Aishwarya Lekshmi,kl:Kalyani Priyadarshan,rm:Rashmika Mandanna,ph:Pooja Hegde,sl:Sreeleela,shh:Shruti Haasan,mrn:Mrunal Thakur,nnz:Nazriya Nazim,mc:Meenakshi Chaudhary',
+  Hero: 'rk:Rajinikanth,kh:Kamal Haasan,vj:Vijay,ak:Ajith Kumar,su:Suriya,vk:Vikram,dh:Dhanush,sk:Sivakarthikeyan,vs:Vijay Sethupathi,ka:Karthi,str:Silambarasan TR,ar:Arya,jr:Jayam Ravi,vis:Vishal,pr2:Pradeep Ranganathan,sjs:S.J. Suryah,ff:Fahadh Faasil,tt:Tovino Thomas,sw:Soubin Shahir,nv:Naslen,prb:Prabhas,aa:Allu Arjun,mb:Mahesh Babu,ntr:Jr NTR,rc:Ram Charan,pk:Pawan Kalyan,nn:Nani,vjd:Vijay Deverakonda,rt:Ravi Teja,ch:Chiranjeevi,nag:Nagarjuna,ven:Venkatesh,bal:Balakrishna,rn:Rana Daggubati,dq:Dulquer Salmaan,ps:Prithviraj Sukumaran',
+  Heroine: 'na:Nayanthara,tr:Trisha,jo:Jyothika,sm:Samantha,sp:Sai Pallavi,ks:Keerthy Suresh,an:Anushka Shetty,as:Aishwarya Rai,ta:Tamannaah,kj:Kajal Aggarwal,pt:Parvathy Thiruvothu,mb2:Mamitha Baiju,apn:Aparna Balamurali,ais:Aishwarya Lekshmi,kl:Kalyani Priyadarshan,rm:Rashmika Mandanna,ph:Pooja Hegde,sl:Sreeleela,shh:Shruti Haasan,mrn:Mrunal Thakur,nnz:Nazriya Nazim,mc:Meenakshi Chaudhary',
   Comedian: 'vd:Vadivelu,vv:Vivek,sa:Santhanam,yb:Yogi Babu,so:Soori,go:Goundamani,se:Senthil,rd:Redin Kingsley,br:Brahmanandam',
-  Director: 'sh:Shankar,mr:Mani Ratnam,lk:Lokesh Kanagaraj,ne:Nelson,at:Atlee,ve:Vetrimaaran,ks2:Karthik Subbaraj,pr:Pa. Ranjith,mu:A.R. Murugadoss,gm:Gautham Menon,vp:Venkat Prabhu,jjh:Jeethu Joseph,ssr:S.S. Rajamouli,tri:Trivikram Srinivas,suk:Sukumar',
+  Director: 'sh:Shankar,mr:Mani Ratnam,lk:Lokesh Kanagaraj,ne:Nelson,at:Atlee,ve:Vetrimaaran,ks2:Karthik Subbaraj,pr:Pa. Ranjith,mu:A.R. Murugadoss,gm:Gautham Menon,vp:Venkat Prabhu,ssr:S.S. Rajamouli,tri:Trivikram Srinivas,suk:Sukumar',
   'Music director': 'arr:A.R. Rahman,ir:Ilaiyaraaja,ani:Anirudh,yu:Yuvan Shankar Raja,hj:Harris Jayaraj,gv:G.V. Prakash,dsp:Devi Sri Prasad,thm:Thaman S'
 };
 
 // Supported industries ONLY: Tamil (Kollywood) and Telugu (Tollywood).
-// Actors from other industries are included under their verified Tamil/Telugu work with a single profile.
+// Selective new-generation Malayalam actors are included only via their verified Tamil/Telugu movies.
 const IND = {
-  // Tamil - Kollywood (62 incl. cross-industry actors in Tamil films)
+  // Tamil - Kollywood (incl. selected new-gen actors in Tamil films)
   rk:'Tamil',kh:'Tamil',vj:'Tamil',ak:'Tamil',su:'Tamil',vk:'Tamil',dh:'Tamil',sk:'Tamil',vs:'Tamil',ka:'Tamil',str:'Tamil',ar:'Tamil',jr:'Tamil',vis:'Tamil',pr2:'Tamil',sjs:'Tamil',
-  ml:'Tamil',ff:'Tamil',tt:'Tamil',sg:'Tamil',sw:'Tamil',jj:'Tamil',
+  ff:'Tamil',tt:'Tamil',sw:'Tamil',nv:'Tamil',
   na:'Tamil',tr:'Tamil',jo:'Tamil',sm:'Tamil',sp:'Tamil',ks:'Tamil',an:'Tamil',as:'Tamil',ta:'Tamil',kj:'Tamil',
-  mw:'Tamil',pt:'Tamil',mb2:'Tamil',apn:'Tamil',ais:'Tamil',kl:'Tamil',
+  pt:'Tamil',mb2:'Tamil',apn:'Tamil',ais:'Tamil',kl:'Tamil',
   vd:'Tamil',vv:'Tamil',sa:'Tamil',yb:'Tamil',so:'Tamil',go:'Tamil',se:'Tamil',rd:'Tamil',
-  sh:'Tamil',mr:'Tamil',lk:'Tamil',ne:'Tamil',at:'Tamil',ve:'Tamil',ks2:'Tamil',pr:'Tamil',mu:'Tamil',gm:'Tamil',vp:'Tamil',jjh:'Tamil',
+  sh:'Tamil',mr:'Tamil',lk:'Tamil',ne:'Tamil',at:'Tamil',ve:'Tamil',ks2:'Tamil',pr:'Tamil',mu:'Tamil',gm:'Tamil',vp:'Tamil',
   arr:'Tamil',ir:'Tamil',ani:'Tamil',yu:'Tamil',hj:'Tamil',gv:'Tamil',
-  // Telugu - Tollywood (31 incl. cross-industry actors in Telugu films)
+  // Telugu - Tollywood (incl. selected new-gen actors in Telugu films)
   prb:'Telugu',aa:'Telugu',mb:'Telugu',ntr:'Telugu',rc:'Telugu',pk:'Telugu',nn:'Telugu',vjd:'Telugu',rt:'Telugu',ch:'Telugu',nag:'Telugu',ven:'Telugu',bal:'Telugu',rn:'Telugu',
   dq:'Telugu',ps:'Telugu',
   rm:'Telugu',ph:'Telugu',sl:'Telugu',shh:'Telugu',mrn:'Telugu',nnz:'Telugu',mc:'Telugu',
@@ -30,7 +30,7 @@ const F = `Vikram|kh vs su lk ani ff|Tamil
 Master|vj vs lk ani|Tamil
 Leo|vj tr lk ani|Tamil
 Ghilli|vj tr|Tamil
-Jailer|rk ne ani yb rd ml|Tamil
+Jailer|rk ne ani yb rd|Tamil
 Enthiran,Robot|rk as sh arr sa|Tamil
 Sivaji|rk sh arr vv|Tamil
 Petta|rk vs tr ks2 ani|Tamil
@@ -58,7 +58,7 @@ Mersal|vj sm kj at arr vd sjs|Tamil
 Thuppakki|vj kj mu hj|Tamil
 Sarkar|vj ks mu arr yb|Tamil
 Maamannan|vd ks arr ff|Tamil
-Asuran|dh ve gv mw|Tamil
+Asuran|dh ve gv|Tamil
 Vada Chennai|dh ve|Tamil
 Maari 2|dh sp yu tt|Tamil
 Amaran|sk sp gv|Tamil
@@ -75,11 +75,12 @@ Thani Oruvan|jr na hj|Tamil
 Comali|jr pr2 yb|Tamil
 Love Today|pr2 yb yu|Tamil
 Dude|pr2 mb2|Tamil
+Scene|su nnz nv|Tamil
 Mark Antony|vis sjs gv|Tamil
 Sandakozhi|vis yu|Tamil
 Jigarthanda DoubleX|sjs ks2|Tamil
-Thunivu|ak mw|Tamil
-Vettaiyan|rk ff rn mw ani|Tamil
+Thunivu|ak|Tamil
+Vettaiyan|rk ff rn ani|Tamil
 Coolie|rk nag sw lk ani|Tamil
 Varisu,Vaarasudu|vj rm yb thm|Tamil,Telugu
 The Greatest of All Time,GOAT|vj mc vp yu|Tamil
@@ -87,9 +88,9 @@ Raja Rani|ar na nnz at sa gv|Tamil
 7aum Arivu,7am Arivu|su shh mu hj|Tamil
 Polladhavan|dh ve gv|Tamil
 Thangalaan|vk pt pr gv|Tamil
-Jagame Thandhiram|dh jj ks2 ais|Tamil
-I|vk sh arr sg|Tamil
-Papanasam|kh jjh|Tamil
+Jagame Thandhiram|dh ks2 ais|Tamil
+I|vk sh arr|Tamil
+Papanasam|kh|Tamil
 Raayan|dh sjs apn arr|Tamil
 Oopiri,Thozha|nag ka ta|Telugu,Tamil
 Baahubali,Baahubali The Beginning,Baahubali 1|prb rn an ta ssr|Telugu
@@ -117,7 +118,7 @@ Sita Ramam|dq mrn rm|Telugu
 Mahanati,Nadigaiyar Thilagam|dq ks sm vjd|Telugu,Tamil
 Lucky Baskhar|dq mc|Telugu
 Devara,Devara Part 1|ntr ani|Telugu
-Janatha Garage|ntr ml sm dsp|Telugu
+Janatha Garage|ntr sm dsp|Telugu
 Aravinda Sametha|ntr ph tri thm|Telugu
 Gabbar Singh|pk shh br dsp|Telugu
 Attarintiki Daredi|pk sm tri br dsp|Telugu
@@ -218,23 +219,19 @@ const PHOTO_FALLBACK = {
   suk: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Sukku-one.jpg/500px-Sukku-one.jpg',
   dsp: 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Devi_sri_prasad.jpg',
   thm: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/S._Thaman_at_Damaal_Dumeel_Audio_Launch.jpg/500px-S._Thaman_at_Damaal_Dumeel_Audio_Launch.jpg',
-  ml: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Kerala_School_Kalolsavam_2026_day_5_Mohanlal_%28277%29_%28cropped%29.jpg/500px-Kerala_School_Kalolsavam_2026_day_5_Mohanlal_%28277%29_%28cropped%29.jpg',
   ff: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Fahadh_Faasil_2019.jpg/500px-Fahadh_Faasil_2019.jpg',
   dq: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Dulquer_promoting_Zoya_Factor_cropped.jpg',
   ps: 'https://upload.wikimedia.org/wikipedia/commons/4/48/Prithviraj_at_Aiyyaa_event.jpg',
   tt: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Tovino_Thomas_At_The_%E2%80%98Maari_2%E2%80%99_Press_Meet.jpg/500px-Tovino_Thomas_At_The_%E2%80%98Maari_2%E2%80%99_Press_Meet.jpg',
-  sg: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/H20250927192514.jpg/500px-H20250927192514.jpg',
-  mw: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Manju_Warrier_in_KLF_2018.jpg/500px-Manju_Warrier_in_KLF_2018.jpg',
   pt: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Parvathy_with_award.jpg/500px-Parvathy_with_award.jpg',
   nnz: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Nazriya_Nazim.jpg/500px-Nazriya_Nazim.jpg',
   sw: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Soubin_Shahir_2019.jpg/500px-Soubin_Shahir_2019.jpg',
-  jj: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Joju_George_Latest_November_2025.jpg/500px-Joju_George_Latest_November_2025.jpg',
-  jjh: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Jeethu_Joseph_%28director%29_%282019%29.jpg',
   pr2: 'https://images.filmibeat.com/img/popcorn/profile_photos/pradeep-ranganathan-20251201095755-44344.jpg',
   mb2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Mamitha2024.jpg/500px-Mamitha2024.jpg',
   apn: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/AparnaAtFilmFareAward.jpg/500px-AparnaAtFilmFareAward.jpg',
   ais: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Aishwarya_Lekshmi_%28Ponniyin-Selvan-Part-2-snapped-promoting-their-film-2%29_%28cropped%29.jpg',
   kl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Kalyani_Priyadarshan.jpg/500px-Kalyani_Priyadarshan.jpg',
+  nv: 'https://images.filmibeat.com/img/popcorn/profile_photos/naslen-k-gafoor-20260602144836-50177.jpg',
   mc: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Meenakshi_in_an_interview.png/500px-Meenakshi_in_an_interview.png'
 };
 
