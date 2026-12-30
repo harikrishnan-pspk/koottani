@@ -1364,6 +1364,45 @@ body.in-game #game {
   transform: scale(1);
 }
 
+.c-ind-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 4;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(10, 11, 17, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: var(--gold-bright);
+  pointer-events: none;
+}
+
+.c-ind-badge.ind-tamil {
+  border-color: rgba(212, 175, 55, 0.6);
+  color: #f6dc88;
+}
+
+.c-ind-badge.ind-telugu {
+  border-color: rgba(239, 68, 68, 0.62);
+  color: #fca5a5;
+}
+
+.c-ind-badge.ind-malayalam {
+  border-color: rgba(16, 185, 129, 0.62);
+  color: #6ee7b7;
+}
+
+.c-ind-badge.ind-kannada {
+  border-color: rgba(245, 158, 11, 0.68);
+  color: #fcd34d;
+}
+
 .card-photo-wrap {
   position: relative;
   width: 100%;
